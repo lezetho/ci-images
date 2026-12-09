@@ -1,0 +1,53 @@
+version: 2.1
+
+jobs:
+  build-fedora-45:
+    docker:
+      - image: cimg/base:current
+    steps:
+      - checkout
+      - setup_remote_docker:
+          docker_layer_caching: true
+      - run:
+          name: Log in to GHCR
+          command: echo "$GHCR_TOKEN" | docker login ghcr.io -u lezetho --password-stdin
+      - run:
+          name: Build and push Fedora 45 image
+          command: |
+            docker pull ghcr.io/lezetho/ci-images:fedora-45 || true
+            docker build --pull --cache-from ghcr.io/lezetho/ci-images:fedora-45 -t ghcr.io/lezetho/ci-images:fedora-45 fedora-45
+            docker push ghcr.io/lezetho/ci-images:fedora-45
+
+  build-f45-rust:
+    docker:
+      - image: cimg/base:current
+    steps:
+      - checkout
+      - setup_remote_docker:
+          docker_layer_caching: true
+      - run:
+          name: Log in to GHCR
+          command: echo "$GHCR_TOKEN" | docker login ghcr.io -u lezetho --password-stdin
+      - run:
+          name: Build and push Fedora 45 Rust image
+          command: |
+            docker pull ghcr.io/lezetho/ci-images:f45-rust || true
+            docker build --pull --cache-from ghcr.io/lezetho/ci-images:f45-rust -t ghcr.io/lezetho/ci-images:f45-rust f45-rust
+            docker push ghcr.io/lezetho/ci-images:f45-rust
+
+workflows:
+  build-on-push:
+    jobs:
+      - build-fedora-45
+      - build-f45-rust
+
+  nightly-build:
+    triggers:
+      - schedule:
+          cron: "0 4 * * *"
+          filters:
+            branches:
+              only: main
+    jobs:
+      - build-fedora-45
+      - build-f45-rust
