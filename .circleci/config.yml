@@ -38,14 +38,3 @@ workflows:
     jobs:
       - build-fedora-45
       - build-f45-rust
-
-  nightly-build:
-    triggers:
-      - schedule:
-          cron: "0 4 * * *"
-          filters:
-            branches:
-              only: main
-    jobs:
-      - build-fedora-45
-      - build-f45-rust
