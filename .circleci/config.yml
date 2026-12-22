@@ -14,8 +14,12 @@ jobs:
       - run:
           name: Build and push Fedora 45 image
           command: |
-            docker build --pull --build-arg BUILDKIT_INLINE_CACHE=1 --cache-from ghcr.io/lezetho/ci-images:fedora-45 -t ghcr.io/lezetho/ci-images:fedora-45 fedora-45
-            docker push ghcr.io/lezetho/ci-images:fedora-45
+            docker buildx build --pull \
+              --cache-from type=registry,ref=ghcr.io/lezetho/ci-images:fedora-45 \
+              --cache-to type=inline \
+              --push \
+              -t ghcr.io/lezetho/ci-images:fedora-45 \
+              fedora-45
 
   build-f45-rust:
     docker:
@@ -30,8 +34,12 @@ jobs:
       - run:
           name: Build and push Fedora 45 Rust image
           command: |
-            docker build --pull --build-arg BUILDKIT_INLINE_CACHE=1 --cache-from ghcr.io/lezetho/ci-images:f45-rust -t ghcr.io/lezetho/ci-images:f45-rust f45-rust
-            docker push ghcr.io/lezetho/ci-images:f45-rust
+            docker buildx build --pull \
+              --cache-from type=registry,ref=ghcr.io/lezetho/ci-images:f45-rust \
+              --cache-to type=inline \
+              --push \
+              -t ghcr.io/lezetho/ci-images:f45-rust \
+              f45-rust
 
 workflows:
   build-on-push:
